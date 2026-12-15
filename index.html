@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jarvis</title>
+  <meta name="description" content="Le système solaire de Jarvis : toutes mes applis au même endroit.">
+  <meta name="theme-color" content="#02040A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="hud-haut">
+    <div class="marque">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="6"/><circle cx="20" cy="20" r="11" class="fin"/><path d="M20 3a17 17 0 0 1 17 17M20 37A17 17 0 0 1 3 20"/></svg>
+      <span>JARVIS</span>
+    </div>
+    <p class="horloge" id="horloge"></p>
+    <button class="btn-liste" id="btn-liste" aria-expanded="false" aria-controls="liste">Toutes les applis</button>
+  </header>
+
+  <div id="etiquettes" class="etiquettes"></div>
+
+  <nav id="liste" class="liste" hidden aria-label="Mes applis">
+    <h2>Mes applis</h2>
+    <ul id="liste-applis"></ul>
+  </nav>
+
+  <aside id="fiche" class="fiche" hidden aria-live="polite">
+    <button class="fermer" id="fiche-fermer" aria-label="Fermer">×</button>
+    <p class="fiche-astre" id="fiche-astre"></p>
+    <h2 id="fiche-nom"></h2>
+    <p class="fiche-etat" id="fiche-etat"></p>
+    <p class="fiche-desc" id="fiche-desc"></p>
+    <a class="fiche-ouvrir" id="fiche-ouvrir" href="#"></a>
+  </aside>
+
+  <p class="aide" id="aide">Touche une planète pour ouvrir l'appli</p>
+  <p class="credits">Textures : <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, CC BY 4.0</p>
+
+  <div class="sans-3d" id="sans-3d" hidden>
+    <p>Ton navigateur n'affiche pas la 3D. Voici tes applis :</p>
+  </div>
+
+  <script type="module" src="app.js?v=1"></script>
+</body>
+</html>
