@@ -41,7 +41,7 @@ const $ = (id) => document.getElementById(id);
 // ---------- Liste simple (accessible, et secours sans 3D) ----------
 function remplirListe(ul) {
   ul.innerHTML = [JARVIS, ...ASTRES].map((a) => a.url
-    ? `<li><a href="${a.url}">${a.nom} <small>${a.astre}</small></a></li>`
+    ? `<li><a href="${a.url}" target="_blank" rel="noopener">${a.nom} <small>${a.astre}</small></a></li>`
     : `<li><span>${a.nom} <small>en construction</small></span></li>`).join('');
 }
 remplirListe($('liste-applis'));
