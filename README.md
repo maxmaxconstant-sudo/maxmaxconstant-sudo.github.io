@@ -19,4 +19,4 @@ Le point d'entrée vers toutes mes applis, sous forme de système solaire en 3D.
 
 **Technique** : HTML, CSS et JavaScript sans compilation, avec la bibliothèque 3D three.js 0.160 chargée depuis le CDN jsdelivr. Pas de données personnelles ni de connexion : la page ne contient que des liens.
 
-**Textures des planètes** : Solar System Scope (https://www.solarsystemscope.com/textures/), licence CC BY 4.0. La mention est obligatoire et figure en bas de la page.
+**Textures des planètes** : Solar System Scope (https://www.solarsystemscope.com/textures/), licence CC BY 4.0, copiées depuis Wikimedia Commons dans `textures/` (mention obligatoire en bas de la page). Icônes dessinées par script (soleil et anneaux).

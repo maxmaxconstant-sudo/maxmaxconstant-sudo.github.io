@@ -2,17 +2,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// ---------- Textures (Solar System Scope, CC BY 4.0) ----------
-const WIKI = 'https://upload.wikimedia.org/wikipedia/commons/';
-const TEX = {
-  soleil: WIKI + 'c/cb/Solarsystemscope_texture_2k_sun.jpg',
-  mercure: WIKI + '9/92/Solarsystemscope_texture_2k_mercury.jpg',
-  terre: WIKI + 'c/c3/Solarsystemscope_texture_2k_earth_daymap.jpg',
-  nuages: WIKI + 'e/ed/Solarsystemscope_texture_2k_earth_clouds.jpg',
-  lune: WIKI + '2/26/Solarsystemscope_texture_2k_moon.jpg',
-  jupiter: WIKI + 'b/be/Solarsystemscope_texture_2k_jupiter.jpg',
-  uranus: WIKI + '9/95/Solarsystemscope_texture_2k_uranus.jpg',
-};
+// ---------- Textures (Solar System Scope, CC BY 4.0, copiées dans textures/) ----------
+const TEX = Object.fromEntries(['soleil', 'mercure', 'terre', 'nuages', 'lune', 'jupiter', 'uranus']
+  .map((n) => [n, `textures/${n}.jpg`]));
 
 // ---------- Les astres et leurs applis ----------
 const JARVIS = {
@@ -98,7 +90,6 @@ const lumiere = new THREE.PointLight(0xfff0dc, 3.2, 0, 0);
 scene.add(lumiere);
 
 const chargeur = new THREE.TextureLoader();
-chargeur.setCrossOrigin('anonymous');
 function habiller(mat, cle, champ = 'map') {
   chargeur.load(TEX[cle], (t) => {
     if (champ === 'map') { t.colorSpace = THREE.SRGBColorSpace; mat.color.set(0xffffff); }
@@ -545,3 +536,8 @@ addEventListener('resize', redimensionner);
 redimensionner();
 renderer.setAnimationLoop(image);
 document.addEventListener('visibilitychange', () => renderer.setAnimationLoop(document.hidden ? null : image));
+
+// Appli installable et utilisable sans réseau
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
