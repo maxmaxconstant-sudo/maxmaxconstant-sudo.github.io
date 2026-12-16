@@ -74,8 +74,8 @@ renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x02040a);
 const camera = new THREE.PerspectiveCamera(42, 1, .1, 3000);
-// Sur un écran en hauteur, la caméra est tournée d'un quart de tour : le grand axe des orbites
-// devient vertical et le système remplit l'écran du téléphone.
+// Sur un écran en hauteur, les orbites deviennent des ellipses allongées vers le haut de l'écran :
+// le système reste droit, le soleil au centre, et il remplit l'écran du téléphone.
 let controls = null;
 function creerControles(haut) {
   if (controls) controls.dispose();
@@ -333,10 +333,14 @@ class Fusee {
 // ---------- Disposition selon l'écran ----------
 let L = null, mode = '';
 function disposition() {
-  const portrait = innerWidth / innerHeight < .9;
-  return portrait
-    ? { mode: 'portrait', vertical: true, r0: 6.6, pas: 3.0, taille: 1.35, soleil: 2.4, elev: 27, fusee: 2, nFusees: 5, recul: 1 }
-    : { mode: 'paysage', r0: 6.6, pas: 3.0, taille: 1.25, soleil: 2.4, elev: 56, fusee: 1.8, nFusees: 7, recul: 1 };
+  const ratio = innerWidth / innerHeight;
+  if (ratio < .9) {
+    const elev = 62;
+    // allongement des orbites : hauteur visible / largeur visible, en gardant de la place pour le haut et le bas
+    const allonge = Math.min(2.1, Math.max(1, (.74 / ratio) / Math.sin(elev * Math.PI / 180)));
+    return { mode: 'portrait', vertical: true, r0: 6.6, pas: 3.0, taille: 1.75, soleil: 2.6, elev, allonge, fusee: 2, nFusees: 5, recul: 1 };
+  }
+  return { mode: 'paysage', r0: 6.6, pas: 3.0, taille: 1.25, soleil: 2.4, elev: 56, allonge: 1, fusee: 1.8, nFusees: 7, recul: 1 };
 }
 const position = (a) => (a.soleil ? new THREE.Vector3() : a.pivot.position.clone());
 const rayon = (a) => (a.soleil ? L.soleil : a.taille * L.taille);
@@ -346,7 +350,7 @@ function appliquer() {
   soleil.scale.setScalar(L.soleil);
   ASTRES.forEach((a) => {
     a.R = L.r0 + a.rang * L.pas;
-    a.orbite.scale.setScalar(a.R);
+    a.orbite.scale.set(a.R, 1, a.R * L.allonge);
     const r = a.taille * L.taille;
     a.corps.scale.setScalar(r);
     if (a.atmo) a.atmo.scale.setScalar(r * 2.6);
@@ -358,10 +362,11 @@ function appliquer() {
   const el = L.elev * Math.PI / 180;
   let d;
   if (L.vertical) {
-    // le côté proche de la caméra paraît plus grand : on en tient compte (+ R·cos)
-    d = Math.max((R + 1.5) / tv, (R * Math.sin(el) + 4) / th + R * Math.cos(el)) * L.recul;
+    // largeur = petit axe ; hauteur = grand axe vu en biais (le côté proche paraît plus grand : + Rz·cos)
+    const Rz = R * L.allonge;
+    d = Math.max((R + 2.2) / th, (Rz * Math.sin(el) + 5) / tv + Rz * Math.cos(el)) * L.recul;
     accueil.pos.set(0, d * Math.sin(el), d * Math.cos(el));
-    creerControles(new THREE.Vector3(1, 0, 0));
+    creerControles(new THREE.Vector3(0, 1, 0));
   } else {
     d = Math.max(R / th + 2, (R * Math.sin(el) + 2) / tv + R * Math.cos(el) * .9) * L.recul;
     accueil.pos.setFromSphericalCoords(d, Math.PI / 2 - el, .5);
@@ -371,7 +376,7 @@ function appliquer() {
   controls.minDistance = 3; controls.maxDistance = d * 1.8;
   if (L.vertical) {
     const az = controls.getAzimuthalAngle(), po = controls.getPolarAngle();
-    Object.assign(controls, { minAzimuthAngle: az - .5, maxAzimuthAngle: az + .9, minPolarAngle: po - .5, maxPolarAngle: po + .5 });
+    Object.assign(controls, { minAzimuthAngle: az - .6, maxAzimuthAngle: az + .6, minPolarAngle: Math.max(.05, po - .4), maxPolarAngle: po + .4 });
   } else Object.assign(controls, { minPolarAngle: .12, maxPolarAngle: 1.42 });
   controls.autoRotate = tourne();
   while (fusees.length < L.nFusees) fusees.push(new Fusee());
@@ -383,7 +388,8 @@ function redimensionner() {
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   const nouveau = disposition();
-  if (nouveau.mode !== mode) { L = nouveau; mode = nouveau.mode; camera.updateProjectionMatrix(); appliquer(); }
+  const change = nouveau.mode !== mode || (!selection && Math.abs(nouveau.allonge - L.allonge) > .08);
+  if (change) { L = nouveau; mode = nouveau.mode; camera.updateProjectionMatrix(); appliquer(); }
   decalerVue();
   camera.updateProjectionMatrix();
 }
@@ -481,7 +487,7 @@ function image() {
 
   ASTRES.forEach((a) => {
     if (selection !== a) a.angle += dt * Math.PI * 2 / a.periode * vitesse;
-    a.pivot.position.set(Math.cos(a.angle) * a.R, 0, -Math.sin(a.angle) * a.R);
+    a.pivot.position.set(Math.cos(a.angle) * a.R, 0, -Math.sin(a.angle) * a.R * L.allonge);
     a.tourne.rotation.y += dt * (a.chantier ? .15 : .22) * vitesse;
     if (a.nuages) a.nuages.rotation.y += dt * .27 * vitesse;
     if (a.lune) {
@@ -506,7 +512,7 @@ function image() {
         const vers = p.clone().normalize();
         dir = vers.clone().multiplyScalar(-.7).addScaledVector(UP, .55).addScaledVector(UP.clone().cross(vers), .45).normalize();
       }
-      const dist = rayon(selection) * (selection.soleil ? 6 : 7.5) + (L.vertical ? 5 : 3);
+      const dist = rayon(selection) * (selection.soleil ? 6 : (L.vertical ? 13 : 7.5)) + (L.vertical ? 6 : 3);
       const but = p.clone().addScaledVector(dir, dist);
       camera.position.lerp(but, k);
       if (camera.position.distanceTo(but) < dist * .01) transition = 0;

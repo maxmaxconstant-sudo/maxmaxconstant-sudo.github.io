@@ -14,7 +14,7 @@ Le point d'entrée vers toutes mes applis, sous forme de système solaire en 3D.
   - Saturne → Entretien voiture ;
   - Neptune → Carnet de sauts.
 - Des fusées font la navette entre les planètes. Toucher une planète ouvre sa fiche, puis le bouton « Ouvrir » lance l'appli.
-- **Sur téléphone**, la vue est tournée d'un quart de tour pour que le système remplisse l'écran en hauteur.
+- **Sur téléphone**, les orbites s'allongent en ellipses verticales : le système reste droit, centré sur le soleil, et remplit l'écran en hauteur.
 - **Pour ajouter une appli**, modifie le tableau `ASTRES` dans `app.js` : enlève `chantier: true` et ajoute `url` et `tex`.
 
 **Technique** : HTML, CSS et JavaScript sans compilation, avec la bibliothèque 3D three.js 0.160 chargée depuis le CDN jsdelivr. Pas de données personnelles ni de connexion : la page ne contient que des liens.

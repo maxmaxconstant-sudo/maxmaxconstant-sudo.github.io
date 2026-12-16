@@ -1,7 +1,7 @@
 // Service worker de la page d'accueil : elle s'ouvre même sans réseau.
 // Le site est à la racine (https://maxmaxconstant-sudo.github.io/) : ce service worker ne touche
 // QUE ses propres fichiers, jamais ceux des autres applis (/Courses/, /CAP/…).
-const VERSION = 'jarvis-v2';
+const VERSION = 'jarvis-v3';
 const COQUILLE = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icones/icone-192.png'];
 const BASE = new URL('./', self.location).pathname;
 const A_MOI = /^(|index\.html|style\.css|app\.js|manifest\.webmanifest|icones\/.+|textures\/.+)$/;
